@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Serverless Contact Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 500px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f4f6f8;
+    }
+
+    form {
+      background: white;
+      padding: 24px;
+      border-radius: 10px;
+    }
+
+    input, textarea, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      margin-top: 10px;
+      font: inherit;
+    }
+
+    textarea { min-height: 120px; }
+    button { cursor: pointer; }
+    #status { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1>Contact Us</h1>
+  <p>Send us a message using our serverless contact form.</p>
+
+  <form id="contactForm">
+    <label for="name">Full Name</label>
+    <input id="name" name="name" required maxlength="100">
+
+    <label for="email">Email Address</label>
+    <input id="email" name="email" type="email"
+           required maxlength="254">
+
+    <label for="message">Message</label>
+    <textarea id="message" name="message"
+              required maxlength="5000"></textarea>
+
+    <button id="submitButton" type="submit">Send Message</button>
+    <p id="status" role="status"></p>
+  </form>
+
+  <script>
+    const API_URL =
+      "https://o6mrpmvg8c.execute-api.us-east-1.amazonaws.com/contact";
+
+    const form = document.getElementById("contactForm");
+    const status = document.getElementById("status");
+    const button = document.getElementById("submitButton");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      button.disabled = true;
+      status.textContent = "Submitting your message...";
+
+      const data = {
+        name: form.elements.name.value.trim(),
+        email: form.elements.email.value.trim(),
+        message: form.elements.message.value.trim()
+      };
+
+      try {
+        const result = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(data)
+        });
+
+        const response = await result.json();
+
+        if (!result.ok) {
+          throw new Error(response.message || "Submission failed.");
+        }
+
+        status.textContent = response.message;
+        form.reset();
+      } catch (error) {
+        status.textContent =
+          "Could not submit your message. Please try again.";
+        console.error("Contact form error:", error);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
